@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>メンズ脱毛サロン 脱毛診断</title>
+    <style>
+        /* === ベーススタイル === */
+        :root {
+            --primary-color: #2CA9E1; /* 清潔感のある水色 */
+            --bg-color: #f7fbff;
+            --text-color: #333333;
+            --white: #ffffff;
+            --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--white);
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* === 画面切り替えアニメーション === */
+        .screen {
+            display: none;
+            padding: 30px 20px;
+            flex-grow: 1;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .screen.active {
+            display: flex;
+            animation: fadeInUp 0.5s forwards ease-out;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === UIコンポーネント === */
+        h1, h2 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .step-indicator {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        p.question-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* 選択肢カード（ボタン） */
+        .options-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-card, .btn-primary {
+            background-color: var(--white);
+            border: 2px solid var(--primary-color);
+            border-radius: 12px;
+            padding: 20px 15px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--primary-color);
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            transition: all 0.2s ease;
+            width: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .option-card:active, .btn-primary:active {
+            transform: scale(0.97);
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+            margin-top: 20px;
+            padding: 16px 24px;
+        }
+
+        .btn-primary:active {
+            background-color: #1e8bbd;
+        }
+
+        /* 結果画面専用スタイル */
+        .result-box {
+            background-color: #e8f5fc;
+            border: 2px dashed var(--primary-color);
+            border-radius: 12px;
+            padding: 30px 20px;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .result-title {
+            font-size: 1em;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .result-course {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .debug-text {
+            font-size: 0.8em;
+            color: #aaa;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div id="screen-start" class="screen active">
+        <h1>メンズ脱毛サロン<br>あなたにぴったりのプラン診断</h1>
+        <p style="margin-bottom: 40px; text-align: center;">簡単な4つの質問に答えて、<br>最適な脱毛コースを見つけましょう。</p>
+        <button class="btn-primary" onclick="nextScreen('start', 'step1')">診断をスタート</button>
+    </div>
+
+    <div id="screen-step1" class="screen">
+        <div class="step-indicator">STEP 1 / 4</div>
+        <p class="question-text">脱毛したい部位はどこですか？</p>
+        <div class="options-container">
+            <div class="option-card" onclick="selectAnswer(1, 'A', 'step2')">A: ヒゲ脱毛</div>
+            <div class="option-card" onclick="selectAnswer(1, 'B', 'step2')">B: 全部（全身・VIO・ヒゲ）</div>
+            <div class="option-card" onclick="selectAnswer(1, 'C', 'step2')">C: 迷っている</div>
+        </div>
+    </div>
+
+    <div id="screen-step2" class="screen">
+        <div class="step-indicator">STEP 2 / 4</div>
+        <p class="question-text">ヒゲ脱毛の希望範囲は？</p>
+        <div class="options-container">
+            <div class="option-card" onclick="selectAnswer(2, 'A', 'step3')">A: 鼻下・口下・あご</div>
+            <div class="option-card" onclick="selectAnswer(2, 'B', 'step3')">B: 顔全体（鼻下・口下・あご・額・ほほ・もみあげ・あご下首）</div>
+        </div>
+    </div>
+
+    <div id="screen-step3" class="screen">
+        <div class="step-indicator">STEP 3 / 4</div>
+        <p class="question-text">ご希望の脱毛器は？</p>
+        <div class="options-container">
+            <div class="option-card" onclick="selectAnswer(3, 'A', 'step4')">A: エレポレ脱毛（ストライク使用）</div>
+            <div class="option-card" onclick="selectAnswer(3, 'B', 'step4')">B: 通常脱毛（クリアプロ使用）</div>
+        </div>
+    </div>
+
+    <div id="screen-step4" class="screen">
+        <div class="step-indicator">STEP 4 / 4</div>
+        <p class="question-text">理想の仕上がりは？</p>
+        <div class="options-container">
+            <div class="option-card" onclick="selectAnswer(4, 'A', 'result')">A: 濃い毛・太い毛が残っている状態</div>
+            <div class="option-card" onclick="selectAnswer(4, 'B', 'result')">B: 濃い毛・太い毛が少し残っている状態</div>
+            <div class="option-card" onclick="selectAnswer(4, 'C', 'result')">C: 濃い毛・太い毛がほとんど無い状態</div>
+        </div>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <h2>診断結果</h2>
+        <p style="margin-bottom: 20px; text-align: center;">あなたにおすすめのプランはこちらです！</p>
+        
+        <div class="result-box">
+            <div class="result-title">おすすめコース</div>
+            <div class="result-course" id="result-text">計算中...</div>
+            <div class="debug-text" id="debug-pattern"></div>
+        </div>
+
+        <button class="btn-primary" style="background-color: #fff; color: var(--primary-color);" onclick="resetDiagnosis()">最初からやり直す</button>
+    </div>
+
+</div>
+
+<script>
+    // ユーザーの回答を保存する配列 (インデックス0は空け、1〜4を使用)
+    let answers = [];
+
+    // 結果の判定パターン定義（データはここで後から追加・修正可能）
+    const resultPatterns = {
+        "AAAA": "ヒゲ3部位3回コース",
+        "ABAA": "ヒゲ全体6回コース",
+        "BAAA": "全身+VIO+ヒゲ3部位3回コース"
+    };
+    
+    // 定義されていない組み合わせの場合のデフォルトメッセージ
+    const defaultResult = "あなたに最適な特別カスタマイズコース\n（無料カウンセリングにてご提案します）";
+
+    /**
+     * 画面を切り替える関数
+     * @param {string} currentId - 現在の画面IDのサフィックス
+     * @param {string} nextId - 次の画面IDのサフィックス
+     */
+    function nextScreen(currentId, nextId) {
+        // 現在の画面を非表示
+        document.getElementById('screen-' + currentId).classList.remove('active');
+        
+        // 少し遅延を入れてから次の画面を表示（アニメーションをリセットするため）
+        setTimeout(() => {
+            document.getElementById('screen-' + nextId).classList.add('active');
+            
+            // 結果画面に遷移した場合は判定処理を実行
+            if(nextId === 'result') {
+                showResult();
+            }
+        }, 50);
+    }
+
+    /**
+     * 選択肢がタップされた時の処理
+     * @param {number} step - 現在のステップ数(1~4)
+     * @param {string} answer - 選択した記号('A', 'B', 'C')
+     * @param {string} nextId - 次の画面IDのサフィックス
+     */
+    function selectAnswer(step, answer, nextId) {
+        answers[step] = answer; // 回答を記録
+        nextScreen('step' + step, nextId); // 次の画面へ
+    }
+
+    /**
+     * 最終結果を表示する処理
+     */
+    function showResult() {
+        // 回答配列を結合して判定用文字列を作成 (例: "AAAA")
+        // answers[1]〜answers[4] を結合
+        const pattern = (answers[1] || '') + (answers[2] || '') + (answers[3] || '') + (answers[4] || '');
+        
+        // パターンから結果を取得。一致しなければデフォルトを返す
+        const recommendedCourse = resultPatterns[pattern] || defaultResult;
+
+        // 画面に反映
+        document.getElementById('result-text').innerText = recommendedCourse;
+        // デバッグ・確認用にパターン文字列も表示
+        document.getElementById('debug-pattern').innerText = `(選択パターン: ${pattern})`;
+    }
+
+    /**
+     * 診断を最初からやり直す処理
+     */
+    function resetDiagnosis() {
+        answers = []; // 回答をリセット
+        document.getElementById('screen-result').classList.remove('active');
+        setTimeout(() => {
+            document.getElementById('screen-start').classList.add('active');
+        }, 50);
+    }
+</script>
+
+</body>
+</html>
